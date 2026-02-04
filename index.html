@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منظومة تسجيل الطلاب - إلزامي</title>
+    <!-- استيراد خط كايرو من جوجل -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #1e3c72;
+            --secondary-color: #2a5298;
+            --success-color: #25D366;
+            --error-color: #ff4757;
+            --white: #ffffff;
+            --bg-gradient: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            width: 95%;
+            max-width: 450px;
+            padding: 20px;
+        }
+
+        .card {
+            background: var(--white);
+            padding: 30px;
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .header h2 {
+            margin: 0;
+            color: var(--primary-color);
+            font-size: 24px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .input-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 700;
+            color: #333;
+            font-size: 14px;
+        }
+
+        /* علامة الحقل الإجباري */
+        label::after {
+            content: " *";
+            color: var(--error-color);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #eee;
+            border-radius: 12px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            outline: none;
+            background-color: #f9f9f9;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary-color);
+            background-color: #fff;
+            box-shadow: 0 0 0 4px rgba(30, 60, 114, 0.1);
+        }
+
+        /* تنبيه الحقل الفارغ */
+        .input-error {
+            border-color: var(--error-color) !important;
+            background-color: #fff5f5;
+        }
+
+        .btn-send {
+            width: 100%;
+            padding: 15px;
+            margin-top: 10px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #25D366, #128C7E);
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 4px 15px rgba(37, 211, 102, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .btn-send:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        #customAlert {
+            display: none;
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--error-color);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            z-index: 1000;
+            font-weight: bold;
+            animation: slideDown 0.4s ease;
+        }
+
+        @keyframes slideDown {
+            from { top: -50px; opacity: 0; }
+            to { top: 20px; opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="customAlert">الرجاء ملء جميع الحقول المطلوبة</div>
+
+<div class="container">
+    <div class="card">
+        <div class="header">
+            <h2>📘 تسجيل طالب جديد</h2>
+            <p>جميع الحقول المشار إليها بـ (*) إجبارية</p>
+        </div>
+
+        <div class="input-group">
+            <label for="name">الاسم الكامل</label>
+            <input type="text" id="name" placeholder="أدخل اسم الطالب الرباعي" required>
+        </div>
+
+        <div class="input-group">
+            <label for="studentId">رقم الكود / القومي</label>
+            <input type="number" id="studentId" placeholder="أدخل الرقم التعريفي" required>
+        </div>
+
+        <div class="input-group">
+            <label for="parentPhone">هاتف ولي الأمر</label>
+            <input type="tel" id="parentPhone" placeholder="01xxxxxxxxx" required>
+        </div>
+
+        <div class="input-group">
+            <label for="grade">الصف الدراسي</label>
+            <select id="grade" required>
+                <option value="">-- اختر من القائمة --</option>
+                <option value="الأول الثانوي">الأول الثانوي</option>
+                <option value="الثاني الثانوي">الثاني الثانوي</option>
+                <option value="الثالث الثانوي">الثالث الثانوي</option>
+            </select>
+        </div>
+
+        <button class="btn-send" onclick="sendWhatsApp()">
+            <span>إرسال البيانات</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.417-.003 6.557-5.338 11.892-11.893 11.892-1.997-.001-3.951-.5-5.688-1.448l-6.305 1.652zm6.599-3.835c1.406.836 3.128 1.419 4.931 1.42 5.382 0 9.76-4.378 9.763-9.76.001-2.611-1.015-5.064-2.857-6.91s-4.301-2.855-6.911-2.856c-5.382 0-9.762 4.38-9.765 9.762-.001 1.896.538 3.52 1.438 4.935l-.94 3.433 3.522-.924zm12.969-5.147c.002-.011.002-.011.002-.011s0-.001 0-.001c-.131-.22-.484-.352-1.013-.616-.529-.264-3.123-1.541-3.608-1.717-.485-.176-.838-.264-1.191.264-.352.529-1.365 1.717-1.673 2.069-.308.352-.617.396-1.146.132-.529-.264-2.234-1.144-3.085-1.905-.662-.591-1.107-1.32-1.239-1.541-.132-.22-.014-.339.118-.471.119-.119.264-.308.396-.462.132-.154.176-.264.264-.44.088-.176.044-.33-.022-.462-.066-.132-.529-1.277-.727-1.751-.193-.463-.39-.4-.529-.407-.137-.007-.294-.008-.452-.008-.158 0-.419.059-.638.297-.219.238-.837.818-.837 1.995 0 1.178.858 2.316.977 2.476.119.16 1.688 2.579 4.09 3.618 2.402 1.039 2.402.693 2.842.653.441-.04 1.417-.579 1.616-1.141.199-.562.199-1.041.139-1.141z"/>
+            </svg>
+        </button>
+    </div>
+</div>
+
+<script>
+function showAlert(msg) {
+    const alertBox = document.getElementById("customAlert");
+    alertBox.textContent = msg;
+    alertBox.style.display = "block";
+    setTimeout(() => {
+        alertBox.style.display = "none";
+    }, 3000);
+}
+
+function sendWhatsApp() {
+    const inputs = {
+        name: document.getElementById("name"),
+        id: document.getElementById("studentId"),
+        phone: document.getElementById("parentPhone"),
+        grade: document.getElementById("grade")
+    };
+
+    let hasError = false;
+
+    // التحقق من كل حقل وتمييزه بالأحمر إذا كان فارغاً
+    for (let key in inputs) {
+        if (!inputs[key].value.trim()) {
+            inputs[key].classList.add("input-error");
+            hasError = true;
+        } else {
+            inputs[key].classList.remove("input-error");
+        }
+    }
+
+    if (hasError) {
+        showAlert("يرجى تعبئة كافة الحقول الإجبارية أولاً");
+        return;
+    }
+
+    const message = encodeURIComponent(
+        `📌 *طلب تسجيل جديد*\n\n` +
+        `👤 *الاسم:* ${inputs.name.value.trim()}\n` +
+        `🆔 *الكود:* ${inputs.id.value.trim()}\n` +
+        `📱 *هاتف ولي الأمر:* ${inputs.phone.value.trim()}\n` +
+        `🎓 *الصف:* ${inputs.grade.value}\n\n` +
+        `_تم الإرسال من تطبيق التسجيل_`
+    );
+
+    const phoneNumber = "201550729858";
+    const url = `https://wa.me/${phoneNumber}?text=${message}`;
+
+    window.open(url, "_blank");
+}
+
+// إزالة التحديد الأحمر بمجرد بدء الكتابة
+document.querySelectorAll('input, select').forEach(element => {
+    element.addEventListener('input', function() {
+        if (this.value.trim() !== "") {
+            this.classList.remove("input-error");
+        }
+    });
+});
+</script>
+
+</body>
+</html>
+
